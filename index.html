@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>SHOOTOPIA | UK's Premier Tactical Shooting Centre</title>
+    <!-- Library Loading -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .reticle-overlay {
+            background-image: 
+                radial-gradient(circle at center, transparent 0%, transparent 80%, rgba(153, 188, 53, 0.05) 81%, transparent 82%),
+                linear-gradient(to right, transparent 49.5%, rgba(153, 188, 53, 0.1) 50%, transparent 50.5%),
+                linear-gradient(to bottom, transparent 49.5%, rgba(153, 188, 53, 0.1) 50%, transparent 50.5%);
+            background-size: 100% 100%, 40px 100%, 100% 40px;
+        }
+        .clip-corner {
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 15px rgba(153, 188, 53, 0.4);
+        }
+        .tactical-clip {
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 90% 100%, 0 100%);
+        }
+        .reticle-bg {
+            background-image: radial-gradient(circle at center, transparent 0%, transparent 1px, rgba(153, 188, 53, 0.05) 1px, transparent 2px);
+            background-size: 40px 40px;
+        }
+        .grid-bg {
+            background-image: radial-gradient(circle at 1px 1px, #333333 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .tactile-border { border: 1px solid #333333; }
+        .corner-bracket { position: relative; }
+        .corner-bracket::before { content: ''; position: absolute; top: -2px; left: -2px; width: 12px; height: 12px; border-top: 2px solid #99bc35; border-left: 2px solid #99bc35; }
+        .corner-bracket::after { content: ''; position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; border-bottom: 2px solid #99bc35; border-right: 2px solid #99bc35; }
+        
+        /* Transition utility */
+        .page-enter { opacity: 0; }
+        .page-enter-active { opacity: 1; transition: opacity 300ms ease-in; }
+    </style>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#99bc35",
+                    "surface-container-highest": "#353534",
+                    "secondary-fixed-dim": "#ffb693",
+                    "surface": "#131313",
+                    "on-error-container": "#ffdad6",
+                    "background": "#131313",
+                    "on-tertiary-fixed-variant": "#454747",
+                    "secondary-fixed": "#ffdbcb",
+                    "secondary-container": "#eb6a1b",
+                    "on-secondary-fixed": "#341000",
+                    "on-primary": "#283500",
+                    "on-surface": "#e5e2e1",
+                    "on-primary-container": "#374800",
+                    "inverse-primary": "#4f6600",
+                    "surface-variant": "#353534",
+                    "surface-container-low": "#1c1b1b",
+                    "surface-dim": "#131313",
+                    "on-primary-fixed-variant": "#3b4d00",
+                    "on-secondary-container": "#4b1b00",
+                    "error-container": "#93000a",
+                    "on-secondary-fixed-variant": "#7a3000",
+                    "inverse-surface": "#e5e2e1",
+                    "on-background": "#e5e2e1",
+                    "surface-container-high": "#2a2a2a",
+                    "outline": "#8f937e",
+                    "secondary": "#ffb693",
+                    "primary": "#b4d84f",
+                    "surface-bright": "#3a3939",
+                    "on-tertiary-container": "#414343",
+                    "on-primary-fixed": "#161f00",
+                    "primary-fixed": "#cbf164",
+                    "surface-container-lowest": "#0e0e0e",
+                    "tertiary": "#cacbcb",
+                    "on-tertiary": "#2f3131",
+                    "primary-fixed-dim": "#afd44b",
+                    "on-surface-variant": "#c5c9b2",
+                    "on-secondary": "#562000",
+                    "surface-container": "#201f1f",
+                    "tertiary-container": "#aeafaf",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed": "#1a1c1c",
+                    "surface-tint": "#afd44b",
+                    "tertiary-fixed": "#e2e2e2",
+                    "on-error": "#690005",
+                    "inverse-on-surface": "#313030",
+                    "tertiary-fixed-dim": "#c6c6c7",
+                    "outline-variant": "#444937"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "margin-desktop": "64px",
+                    "container-max": "1280px",
+                    "base": "8px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Space Grotesk"],
+                    "body-lg": ["Hanken Grotesk"],
+                    "headline-md": ["Space Grotesk"],
+                    "body-md": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "label-caps": ["JetBrains Mono"],
+                    "display-lg": ["Space Grotesk"],
+                    "stats-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-lg": ["48px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "label-caps": ["14px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "display-lg": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "stats-lg": ["40px", {"lineHeight": "1.0", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const TopNavBar = () => {
+            const navigate = useNavigate();
+            const location = useLocation();
+            const isActive = (path) => location.pathname === path;
+
+            return (
+                <header class="bg-surface border-b border-surface-container-highest docked full-width top-0 sticky z-50">
+                    <nav class="flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto">
+                        <div class="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/')}>
+                            <img alt="SHOOTOPIA Logo" class="h-8 md:h-10 object-contain max-w-[180px]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHI6PhDiOr3ZtCuy4w3HL_lS1wdUdLQK09z97-_3DUyZdvQQCCAxnE7350em-Z1LJcGcNtkJ-XioU7n4S2tyUJz-XqhHi2KhIrD6mcD1VbFjDi_vwOgsVAf8Q5NcC_fbElPFc9h0dkhL6O1duqSPoNiadyw95vBMkJqbO5G4Nj-Br31-gUn4Z91n2mlD7J89kTyq8lzIGGFJ5ZICXURl4jPl8nNXs1_rARJc5KXhn1tJvKbJnqMysFA1wBeuX-fiU1h0nRqYL21A" />
+                        </div>
+                        <div class="hidden md:flex gap-8 items-center">
+                            <Link class={`font-label-caps text-label-caps transition-colors ${isActive('/') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary'}`} to="/">Home</Link>
+                            <Link class={`font-label-caps text-label-caps transition-colors ${isActive('/disciplines') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary'}`} to="/disciplines">Shooting</Link>
+                            
+                            <div class="relative group">
+                                <button class="flex items-center gap-1 font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors">
+                                    Pricing <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                                </button>
+                                <div class="absolute top-full left-0 mt-2 w-48 bg-surface-container-high border border-surface-container-highest shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                    <Link to="/memberships" class="block px-4 py-3 font-label-caps text-xs text-on-surface-variant hover:bg-surface-container-highest hover:text-primary transition-colors">Memberships</Link>
+                                    <Link to="/casual-pricing" class="block px-4 py-3 font-label-caps text-xs text-on-surface-variant hover:bg-surface-container-highest hover:text-primary transition-colors">Casual</Link>
+                                </div>
+                            </div>
+
+                            <div class="relative group">
+                                <button class="flex items-center gap-1 font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors">
+                                    Events <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                                </button>
+                                <div class="absolute top-full left-0 mt-2 w-48 bg-surface-container-high border border-surface-container-highest shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                    <Link to="/events" class="block px-4 py-3 font-label-caps text-xs text-on-surface-variant hover:bg-surface-container-highest hover:text-primary transition-colors">Upcoming Events</Link>
+                                    <Link to="/kids-parties" class="block px-4 py-3 font-label-caps text-xs text-on-surface-variant hover:bg-surface-container-highest hover:text-primary transition-colors">Kids Parties</Link>
+                                </div>
+                            </div>
+
+                            <Link class={`font-label-caps text-label-caps transition-colors ${isActive('/safety') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary'}`} to="/safety">Safety</Link>
+                            <Link class={`font-label-caps text-label-caps transition-colors ${isActive('/about') ? 'text-primary font-bold border-b-2 border-primary pb-1' : 'text-on-surface-variant hover:text-primary'}`} to="/about">About</Link>
+                        </div>
+                        <button class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-6 py-3 font-bold hover:scale-95 duration-75 ease-out transition-all glow-hover">
+                            BOOK A LANE
+                        </button>
+                    </nav>
+                </header>
+            );
+        };
+
+        const Footer = () => {
+            const navigate = useNavigate();
+            return (
+                <footer class="bg-surface-container-lowest border-t border-surface-container-highest">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-desktop py-12 max-w-container-max mx-auto">
+                        <div class="md:col-span-1">
+                            <img alt="Shootopia" class="h-8 w-auto mb-6" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHI6PhDiOr3ZtCuy4w3HL_lS1wdUdLQK09z97-_3DUyZdvQQCCAxnE7350em-Z1LJcGcNtkJ-XioU7n4S2tyUJz-XqhHi2KhIrD6mcD1VbFjDi_vwOgsVAf8Q5NcC_fbElPFc9h0dkhL6O1duqSPoNiadyw95vBMkJqbO5G4Nj-Br31-gUn4Z91n2mlD7J89kTyq8lzIGGFJ5ZICXURl4jPl8nNXs1_rARJc5KXhn1tJvKbJnqMysFA1wBeuX-fiU1h0nRqYL21A" />
+                            <p class="font-body-md text-on-surface-variant text-sm leading-relaxed">Precision engineered marksmanship leisure for professionals and enthusiasts alike.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-label-caps text-label-caps text-primary mb-4 font-bold uppercase">Navigate</h4>
+                            <ul class="space-y-3">
+                                <li><Link class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" to="/">Home</Link></li>
+                                <li><Link class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" to="/disciplines">Disciplines</Link></li>
+                                <li><Link class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" to="/memberships">Memberships</Link></li>
+                                <li><Link class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" to="/casual-pricing">Pricing</Link></li>
+                                <li><Link class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" to="/events">Events</Link></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-label-caps text-label-caps text-primary mb-4 font-bold uppercase">Legal</h4>
+                            <ul class="space-y-3">
+                                <li><a class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" href="#">Terms of Service</a></li>
+                                <li><a class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" href="#">Privacy Policy</a></li>
+                                <li><a class="font-body-md text-on-surface-variant hover:text-primary transition-colors text-sm" href="#">Range Rules</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-label-caps text-label-caps text-primary mb-4 font-bold uppercase">Location</h4>
+                            <p class="font-body-md text-on-surface-variant text-sm mb-4 leading-relaxed">Unit 7, Tactical Plaza,<br/>London, UK</p>
+                            <div class="flex items-center gap-2 text-on-surface-variant">
+                                <span class="material-symbols-outlined text-sm">call</span>
+                                <p class="font-body-md text-sm">020 7946 0123</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-margin-desktop py-6 border-t border-surface-container-highest/30 max-w-container-max mx-auto text-center md:text-left">
+                        <p class="font-label-caps text-[10px] text-surface-container-highest tracking-widest uppercase font-medium">
+                            © 2024 SHOOTOPIA SHOOTING CENTRE. ALL RIGHTS RESERVED. PRECISION ENGINEERED IN THE UK.
+                        </p>
+                    </div>
+                </footer>
+            );
+        };
+
+        // --- Page Components ---
+
+        const HomePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div class="animate-fadeIn">
+                    <section class="relative min-h-[870px] flex items-center overflow-hidden">
+                        <div class="absolute inset-0 z-0">
+                            <div class="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent z-10"></div>
+                            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB90-nClChVr-1-Fi-plvnV0aPy1g8mrfqnIUATrebzwbIoh4p8v4AWml2LxQVl9QWBZgPBF1Joc22E2pE2LZwHPjVN8yphrmMAyQlqhSR6tdtuwy1tQM8cOhR01BivpY8O2ZIJSkMBDN-cYBSMng58DDTpbBOeF8CChs1it-Xx19b4UdsC9mbhzFaQXLrcwnBr8FHqzx4ZKWBNd-Huy6lovlMZikqczhFG5wgVo2mwiXdE1VZPFDUcErYejaI4vjRjW5isoI5EMCMr" />
+                        </div>
+                        <div class="relative z-20 px-margin-desktop max-w-container-max mx-auto w-full">
+                            <div class="max-w-2xl">
+                                <div class="flex items-center gap-2 mb-6">
+                                    <span class="w-12 h-[1px] bg-primary"></span>
+                                    <span class="font-label-caps text-label-caps text-primary tracking-[0.3em]">UK PREMIER RANGE</span>
+                                </div>
+                                <h1 class="font-display-lg text-display-lg leading-none mb-8 tracking-tighter">
+                                    AIM. PLAY. <br/>
+                                    <span class="text-primary-container">RELAX.</span>
+                                </h1>
+                                <p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-lg">
+                                    Experience precision engineered marksmanship in the heart of the UK. From tactical airsoft to professional air rifle disciplines, SHOOTOPIA offers a high-octane leisure experience for all skill levels.
+                                </p>
+                                <div class="flex flex-wrap gap-4">
+                                    <button onClick={() => navigate('/disciplines')} class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-8 py-4 font-bold clip-corner glow-hover transition-all">
+                                        EXPLORE DISCIPLINES
+                                    </button>
+                                    <button onClick={() => navigate('/memberships')} class="border border-outline text-on-surface font-label-caps text-label-caps px-8 py-4 font-bold hover:bg-surface-container-high transition-all">
+                                        VIEW PRICING
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute right-0 bottom-0 w-1/3 h-1/2 opacity-20 pointer-events-none reticle-overlay"></div>
+                    </section>
+
+                    <section class="bg-surface-container-low border-y border-surface-container-highest">
+                        <div class="max-w-container-max mx-auto px-margin-desktop py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div class="flex items-center gap-6">
+                                <div class="bg-secondary-container text-on-secondary-container p-4 font-label-caps text-label-caps font-bold leading-none text-center">
+                                    <span class="block text-xs opacity-80 mb-1">FRI</span>
+                                    <span class="text-2xl">18</span>
+                                </div>
+                                <div>
+                                    <span class="font-label-caps text-label-caps text-secondary font-bold tracking-widest block mb-1">NEXT UP</span>
+                                    <h3 class="font-headline-md text-headline-md">FRIDAY NIGHT NERF MAYHEM</h3>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-8">
+                                <div class="hidden lg:flex flex-col text-right">
+                                    <span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">REMAINING SLOTS</span>
+                                    <span class="font-stats-lg text-stats-lg text-primary leading-none">12</span>
+                                </div>
+                                <button class="bg-on-surface text-surface font-label-caps text-label-caps px-6 py-3 font-bold hover:bg-primary hover:text-surface transition-all">
+                                    RESERVE NOW
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="py-24 px-margin-desktop max-w-container-max mx-auto">
+                        <div class="mb-16">
+                            <h2 class="font-headline-lg text-headline-lg mb-4">RANGE HIGHLIGHTS</h2>
+                            <p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+                                State-of-the-art facilities designed for safety, precision, and pure adrenaline. Choose your discipline.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 gap-gutter md:grid-cols-3">
+                            <div class="group relative overflow-hidden bg-surface-container-low border border-surface-container-highest clip-corner flex flex-col">
+                                <div class="h-64 overflow-hidden">
+                                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFjEhDorObPxU3Znv_d0MABE30jdLN2VSdTQKAsE3ZGwWc4OC6ZudbXjBOfkCvQvEuywFLMOUIyteWXqHhg3d8Z4MKDPjkzWjo7P42k0GKUjeaDHZS-BtYmY9-Zo-wkHuQ_QNSUSBPDeeXWn91lkQVQEQzVLma_v6C_1xNGKYXd5BUq8fRPMr0KhOogXURBPtBwgZaLCv2Bif7b-UQMnrTA1tZ2bSgglkQr7WPU-aqnyBYH0SVJdc4fU97alTWPtldozH57H3mbwQr" />
+                                </div>
+                                <div class="p-6 flex-grow flex flex-col">
+                                    <span class="font-label-caps text-[10px] text-primary mb-2 tracking-widest">LONG RANGE PRECISION</span>
+                                    <h3 class="font-headline-md text-headline-md mb-3 uppercase">Air Rifle</h3>
+                                    <p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Electronic targets and Olympic-grade lanes for maximum precision. Starting from £25/hr.</p>
+                                    <button onClick={() => navigate('/disciplines')} class="w-full bg-primary text-on-primary font-label-caps text-label-caps py-3 font-bold hover:bg-primary-container transition-all">ENLIST NOW</button>
+                                </div>
+                            </div>
+                            <div class="group relative overflow-hidden bg-surface-container-low border border-surface-container-highest clip-corner flex flex-col">
+                                <div class="h-64 overflow-hidden">
+                                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdxBoypoOzXPnz9dxwEdq-OUwCl-wVs8hHY8-ixSx_U-X7bLktCPhcO9YR1_zPDyEIP9HUpWZlHJ0tktjuXqCV_VntEy2P1s8nQq4ukj_bHGP1u9rngr6dtUHRr2tqAiJBnNNYZDjwyiNKVbg15HbvduJ8GnxhovfSfHzFW5oZE5BBmc82EStFqw-9z6DYqrOfRtxOmaDZRbSJ92KXXm7r-vCgBJXgVoR52Xpkdz4dihoa_LQ2TaeNSHZK5azqegx2qqYB3uIWALAY" />
+                                </div>
+                                <div class="p-6 flex-grow flex flex-col">
+                                    <span class="font-label-caps text-[10px] text-secondary mb-2 tracking-widest">CQB TACTICAL</span>
+                                    <h3 class="font-headline-md text-headline-md mb-3 uppercase">Air Soft</h3>
+                                    <p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">High-intensity tactical skirmish arena designed for team-based urban combat simulation.</p>
+                                    <button onClick={() => navigate('/disciplines')} class="w-full border border-secondary text-secondary font-label-caps text-label-caps py-3 font-bold hover:bg-secondary hover:text-surface transition-all">VIEW COURSE</button>
+                                </div>
+                            </div>
+                            <div class="group relative overflow-hidden bg-surface-container-low border border-surface-container-highest clip-corner flex flex-col">
+                                <div class="h-64 overflow-hidden">
+                                    <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_TSVrXybCHgJuIVpmm6kXoHvaiSlWvbzSOapGHqpzvfZrI00CPYS4hLHeIn5Rgb2tJKOMILDe7McehI67BtDYzAfNoEADnV1i9-zxkXU078u62Yp5oIfPlOhCT8EPJBofPD7eFqm0wDed8LD1FW2XXiP83lcZD8HL6nBgx-qTm6wXXD__CuW_AXFrs5sttaZBU65uOXXmAAdYYP8iNNY3HvEbK5f4G9_CjkSC16KhdyzEmZaEj1N_vzREBtjzP2eXXbLrPkCHd2d8" />
+                                </div>
+                                <div class="p-6 flex-grow flex flex-col">
+                                    <span class="font-label-caps text-[10px] text-on-surface-variant mb-2 tracking-widest">STEADY HANDS</span>
+                                    <h3 class="font-headline-md text-headline-md mb-3 uppercase">Air Pistol</h3>
+                                    <p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-grow">Refine your stance and trigger control in our specialized 10m lanes with dedicated training.</p>
+                                    <button onClick={() => navigate('/disciplines')} class="w-full border border-outline text-on-surface font-label-caps text-label-caps py-3 font-bold hover:bg-surface-container-high transition-all">ENROLL</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        };
+
+        const DisciplinesPage = () => (
+            <div class="animate-fadeIn min-h-screen">
+                <section class="relative py-20 px-margin-desktop max-w-container-max mx-auto overflow-hidden">
+                    <div class="absolute top-0 right-0 opacity-5 pointer-events-none reticle-overlay w-full h-full"></div>
+                    <div class="relative z-10 border-l-2 border-primary pl-8">
+                        <p class="font-label-caps text-label-caps text-primary mb-4 tracking-[0.4em]">DEPLOYMENT SECTOR</p>
+                        <h1 class="font-display-lg text-display-lg uppercase mb-6 leading-none">Shooting<br/><span class="text-primary">Disciplines</span></h1>
+                        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">Precision engineered environments for every skill level. From Olympic-standard air rifle ranges to tactical airsoft arenas and immersive nerf zones.</p>
+                    </div>
+                </section>
+                <section class="px-margin-desktop py-12 max-w-container-max mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                        {[
+                            { title: 'Air Rifle', tag: 'ELITE PRECISION', icon: 'track_changes', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBEWQEoUMiKcPyZwS1GgnOsDFoDpWHqV6zE2mQsGIdUhBViK4i7ZkpYlUCNir-lcCXo_vgVSeo_DaAQ_j7frOMpgIrQnC04Wk7HH7QuHl681djTED-jZYhux7rhQ34KNwe_H4uRt2anTr3b4uxh0XQ5inJ4qdH90OSrpSfCZYN4voBRAwGFBJltzbeMR9unJs2o62w5XOarGXScHWeYrK81fkSvkcRjtsIzPfo6SmUvJNE53l196JundPzj8vfybuoDRkadC6IqAd-D' },
+                            { title: 'Air Soft', tag: 'CQB OPS', icon: 'shield', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD892vP5FxQd0x198JiVbOWlzRQ4aPIqePSu4cuTu39qEVciRtT0g1WCrorQ9EiLnZrX6DRJcJ6JL1nwk7MqZd05zYhCrqTo_cnaMKhKgynPUSO2hzNCL8ke8bCYpWm4b9eiPdgpcfCnOh5unnt_vwzxssX56gtdEFnggFEv0dclLUbmk2Ke_Qd9YtTa2LODWX9VqCUHypEz5xil9hcjr6dafdiiRl6ZS5mUjO7cYE5YNb7bw-PT-HvB_C_H9jlNJ3yTZixpvuPcGIj' },
+                            { title: 'Air Pistol', tag: 'STEADY HAND', icon: 'target', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAge_ym1NHcuOIEMmxCwzRGrx_bVbTdJqiXxs1QUJNd32XTdegbdqwmRseMKAX66mykqNGMSo1TirQ8SU1UKuD_TIdYqkIfz01PTK32o47a60yDv8uaAljJc7DS6ky8dTQFc_GSOSpfXsWojRnfQHUgwvZuOk_nkEugpdQ4NKbG2RrLz-B_drO-5WLwdlIOXpjCZ-ynaGYW-7pkIBDWMTKYKJyyUo3r7eum9az5t8pd-3ffUfHJDyHpwSgmNGr3-0ZZAXnOVem13BRT' },
+                            { title: 'Nerf Ops', tag: 'RECREATIONAL', icon: 'sports_esports', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCJ00Er7RBjLINKPXGM5g_HxesxbgtsJs02sP2l_0TFDXj83qirgV0rW9M0UVEkMrVYZxffwefmNvAXgHDN4NGy21dycWqXFA0V2P5LYHsh5w77hL77DNaok6xP8A_anIwXg3_q4MWIQNBrlAwhWVLkDprZHt0a1cKnWTfi8NeZGO8YS4lmn9IrwlpXcDx6iCMjcg_-woI9aGt4HEKH-yHX_AU1Rmvlpo4Qm60PoQlzPDhspErp0vpOFx953e0kbeKVttTGnUPgnarv' }
+                        ].map((d, i) => (
+                            <div key={i} class="group relative bg-surface-container-low border border-surface-container-highest tactical-clip overflow-hidden hover:border-primary transition-all duration-300">
+                                <div class="aspect-video overflow-hidden">
+                                    <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" src={d.img} />
+                                </div>
+                                <div class="p-8">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <h2 class="font-headline-md text-headline-md text-on-surface uppercase">{d.title}</h2>
+                                        <span class="font-label-caps text-xs px-2 py-1 bg-surface-container-high border border-outline-variant text-primary">{d.tag}</span>
+                                    </div>
+                                    <button class="w-full bg-surface-container-high hover:bg-primary-container text-primary hover:text-on-primary-container border border-primary font-label-caps text-label-caps py-4 transition-all tactical-clip flex justify-between px-6 items-center group/btn">
+                                        VIEW RANGE DETAILS <span class="material-symbols-outlined text-sm">arrow_forward_ios</span>
+                                    </button>
+                                </div>
+                                <div class="absolute top-4 right-4 text-primary/20 pointer-events-none">
+                                    <span class="material-symbols-outlined" style={{fontSize: '80px'}}>{d.icon}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        );
+
+        const MembershipsPage = () => (
+            <div class="animate-fadeIn min-h-screen flex flex-col">
+                <header class="relative py-20 overflow-hidden border-b border-surface-container-highest bg-surface-container-lowest">
+                    <div class="absolute inset-0 opacity-10 reticle-bg"></div>
+                    <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop relative z-10">
+                        <div class="max-w-2xl">
+                            <span class="font-label-caps text-label-caps text-primary mb-4 block tracking-widest uppercase">Precision Status</span>
+                            <h1 class="font-display-lg text-display-lg mb-6 leading-none">ELITE<br/>MEMBERSHIPS</h1>
+                            <p class="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-lg">
+                                Elevate your training with our tiered membership programs. Designed for marksmen who demand consistency, premium access, and tactical superiority.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="absolute top-10 right-10 w-24 h-24 border-t-2 border-r-2 border-primary/20 hidden lg:block"></div>
+                </header>
+                <section class="py-24 bg-surface">
+                    <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+                            {[
+                                { name: 'Recruit', level: '01', price: '45', features: ['2 Hours Range Access / Week', 'Standard Equipment Hire', 'Guest Passes: £25 / Visit', '10% Coaching Discount'] },
+                                { name: 'Marksman', level: '02', price: '85', popular: true, features: ['Unlimited Range Access', 'Pro Equipment & Gear Hire', 'Priority Event Booking', '1 Free Guest Pass / Month', '1 Coaching Session / Month'] },
+                                { name: 'Elite', level: '03', price: '145', features: ['Private Range Lane Access', 'Full Armory Access', 'VIP Exclusive Events', '3 Free Guest Passes / Month', 'Weekly 1-on-1 Coaching'] }
+                            ].map((tier, i) => (
+                                <div key={i} class={`p-8 flex flex-col clip-corner relative group transition-all duration-500 ${tier.popular ? 'bg-surface-container-high border-2 border-primary shadow-[0_0_40px_rgba(153,188,53,0.1)]' : 'bg-surface-container-low border border-surface-container-highest hover:border-primary/50'}`}>
+                                    {tier.popular && <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-on-primary font-label-caps text-[10px] px-3 py-1 font-bold tracking-tighter">MOST POPULAR</div>}
+                                    <div class={`font-label-caps text-label-caps mb-6 ${tier.popular ? 'text-primary' : 'text-on-surface-variant'}`}>LEVEL {tier.level}</div>
+                                    <h3 class={`font-headline-md text-headline-md mb-2 ${tier.popular ? 'text-primary' : ''}`}>{tier.name}</h3>
+                                    <div class="mb-10">
+                                        <span class="font-stats-lg text-stats-lg text-on-surface">£{tier.price}</span>
+                                        <span class="font-label-caps text-label-caps text-on-surface-variant ml-2">/MONTH</span>
+                                    </div>
+                                    <ul class="space-y-4 mb-12 flex-grow">
+                                        {tier.features.map((f, fi) => (
+                                            <li key={fi} class="flex items-center gap-3 font-body-md text-sm">
+                                                <span class="material-symbols-outlined text-primary text-lg">check_circle</span> {f}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <button class={`w-full py-4 font-label-caps text-label-caps transition-all ${tier.popular ? 'bg-primary text-on-primary font-bold glow-hover' : 'border border-primary text-primary hover:bg-primary/10'}`}>SELECT TIER</button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            </div>
+        );
+
+        const CasualPricingPage = () => (
+            <div class="animate-fadeIn grid-bg min-h-screen">
+                <section class="max-w-container-max mx-auto px-margin-desktop py-20 text-center">
+                    <div class="inline-block mb-6 px-4 py-1 border border-primary/30 bg-primary/5">
+                        <span class="font-label-caps text-label-caps text-primary">MISSION CLASSIFICATION: CASUAL</span>
+                    </div>
+                    <h1 class="font-headline-lg text-headline-lg md:text-display-lg uppercase mb-4">CASUAL OPERATIONS PRICING</h1>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+                        Flexible access for guest operatives and one-off missions. No commitment required. Calibrated for maximum tactical efficiency.
+                    </p>
+                </section>
+                <section class="max-w-container-max mx-auto px-margin-desktop pb-24">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+                        {[
+                            { name: 'Air Rifle', code: '01', price: '25', features: ['25m Benchrest Lane', 'Electronic Targets', 'Expert Supervision'] },
+                            { name: 'Air Soft', code: '02', price: '35', features: ['CQB Kill-House Access', 'Tactical Obstacles', 'Multi-Floor Arena'] },
+                            { name: 'Air Pistol', code: '03', price: '20', features: ['10m Olympic Lane', 'Precision Sighting', 'Trigger Guidance'] },
+                            { name: 'Nerf Ops', code: '04', price: '15', features: ['Foam Dart Arena', 'Team Skirmishes', 'All Equipment Incl.'] }
+                        ].map((c, i) => (
+                            <div key={i} class="tactile-border bg-surface-container-low p-8 corner-bracket hover:bg-surface-container-high transition-colors group relative overflow-hidden">
+                                <div class="reticle-bg absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity"></div>
+                                <div class="relative z-10">
+                                    <span class="font-label-caps text-label-caps text-primary mb-2 block uppercase">Discipline {c.code}</span>
+                                    <h3 class="font-headline-md text-headline-md mb-6 uppercase">{c.name}</h3>
+                                    <div class="flex items-baseline gap-2 mb-8">
+                                        <span class="font-stats-lg text-stats-lg text-primary">£{c.price}</span>
+                                        <span class="font-label-caps text-label-caps text-on-surface-variant">/HR</span>
+                                    </div>
+                                    <ul class="space-y-3 mb-8 font-body-md text-sm text-on-surface-variant">
+                                        {c.features.map((f, fi) => (
+                                            <li key={fi} class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">check_circle</span> {f}</li>
+                                        ))}
+                                    </ul>
+                                    <button class="w-full border border-primary text-primary py-3 font-label-caps text-label-caps hover:bg-primary hover:text-black transition-all">BOOK MISSION</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        );
+
+        const KidsPartiesPage = () => (
+            <div class="animate-fadeIn pb-24">
+                <section class="relative h-[600px] flex items-center overflow-hidden border-b border-surface-container-highest">
+                    <div class="absolute inset-0 z-0">
+                        <img class="w-full h-full object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-1000" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5O_jJbtWL1Ch1GdQ68RCA8pqC5Gms6VPAd_2-a1Qm6BxB9oQPhgyR9i3blQGnMnk8OaB_8wP3qmFqi2ys1oRs5zqd6NSPkZHHBIKxJzJ54_7b8rW0puHTewN0-oI8DsU7d7oeCzqCOERQ9idZP_cNh_dMVxfYMWZDjk5kl7ZM8Cw0MnAZrK3wAuxsKzSmevGdzqIGXl8PrdBqJLOr9wEOn6E7aJC_lWm0oXyrpr3WPNcnpoo1BnJfgWA6jyVQ-W9G1LYbpgdknVER"/>
+                        <div class="absolute inset-0 bg-gradient-to-r from-background via-background/40 to-transparent"></div>
+                    </div>
+                    <div class="relative z-10 px-margin-desktop max-w-container-max mx-auto w-full">
+                        <div class="max-w-2xl space-y-6">
+                            <div class="inline-flex items-center gap-2 bg-primary-container/20 border border-primary text-primary px-3 py-1 font-label-caps text-label-caps">
+                                <span class="material-symbols-outlined text-sm">rocket_launch</span> MISSION READY
+                            </div>
+                            <h1 class="font-display-lg text-display-lg uppercase leading-none text-on-surface">The Ultimate <span class="text-primary-container">Birthday</span> Mission</h1>
+                            <p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg">Elevate their celebration with tactical precision. High-energy Nerf Wars and Junior Airsoft experiences.</p>
+                            <button class="bg-primary-container text-on-primary-container px-8 py-4 font-label-caps text-label-caps font-bold clip-corner glow-hover transition-all">DEBOY NOW</button>
+                        </div>
+                    </div>
+                </section>
+                <section class="py-24 px-margin-desktop max-w-container-max mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                        <div class="bg-surface-container border border-outline-variant p-8 relative hover:border-primary-container transition-all">
+                            <h3 class="font-headline-md text-headline-md uppercase mb-4">Nerf Wars Elite</h3>
+                            <p class="text-on-surface-variant mb-6">Ages 6-12: The ultimate foam-dart frenzy with dedicated commanders.</p>
+                            <img class="aspect-video object-cover mb-6 clip-corner" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCP2VDlWSae9v923TGLd4VLbga0CmobRBNOeW0wDMLjWo0gsbRt-Vw2Ly-JV8TZwJZquZ_xoecFs1wDK3mSSr6xQNUb5BlWRCfM5kZqsDapIrFwVqxwuLGbBS6zjr61JcD4VyByWtSedKkMheWFfudMxtRnqXyALFOelL4yXfjfIRNnFlRoUhr-hZbji5ddRqVjhD0JImkxFICJEbLSSQMb2d73fCQYZhIwvpEC4pkmmRXpc0cX3UOaYrZDRN9twCy9EdE6G1XHKZVw" />
+                            <button class="w-full bg-primary-container text-on-primary-container font-label-caps py-4 font-bold clip-corner">BOOK NERF MISSION</button>
+                        </div>
+                        <div class="bg-surface-container border border-outline-variant p-8 relative hover:border-primary-container transition-all">
+                            <h3 class="font-headline-md text-headline-md uppercase mb-4">Junior Airsoft</h3>
+                            <p class="text-on-surface-variant mb-6">Ages 10-16: Authentic tactical simulation with full gear rental.</p>
+                            <img class="aspect-video object-cover mb-6 clip-corner" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAraQZR6T3um8Sr--rgT_nl_fGL3DxkxxmJd5DqAWyX5vDFXm7H-PYjWoxId54tdXPlZcW6HAtbDzv2PfZ8zt8QiNy0oxG1RTcPwv_wRwfslQ8y9rgRJ-yOoCn3qI_DxmE8B1fYUfPLVrs2qQ12Exgxu28AJIj7IxAmzp0MhwdiiO3bx1ZRIsZvQOlYNQvdNB1-RaasAqCvyKqvev-npIu7Gw5ZOCU3Mm6t0cM9rgpjLlB-x_1uZgKSp08Bf6Ed2TLOeeoX3ybkL-4" />
+                            <button class="w-full bg-primary-container text-on-primary-container font-label-caps py-4 font-bold clip-corner">BOOK AIRSOFT MISSION</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        );
+
+        const EventsPage = () => (
+            <div class="animate-fadeIn min-h-screen">
+                <section class="pt-24 pb-12 px-margin-desktop max-w-container-max mx-auto">
+                    <span class="font-label-caps text-label-caps text-primary mb-4 block uppercase">Calibrated Operations</span>
+                    <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg mb-6 uppercase">Events & Tactical Schedule</h1>
+                    <div class="space-y-6 mt-12">
+                        {[
+                            { date: 'OCT 24', time: '09:00', title: 'Steel Plate Challenge', desc: 'Our premier speed-shooting competition. 5 stages, 25 targets.', level: 'ADVANCED', price: '50.00', status: 'MAJOR' },
+                            { date: 'OCT 25', time: '19:00', title: 'Members Only Night', desc: 'Advanced range configurations, low-light drills, specialist RCO.', level: 'ANY MEMBER', price: 'INCLUDED', status: 'EXCLUSIVE' },
+                            { date: 'OCT 26', time: '10:00', title: 'Junior Airsoft Day', desc: 'Safe, supervised tactical airsoft exercises. Equipment provided.', level: 'BEGINNER (12-17)', price: '25.00', status: 'RECREATIONAL' }
+                        ].map((e, i) => (
+                            <div key={i} class="group bg-surface-container border border-surface-container-highest p-8 hover:border-primary transition-all">
+                                <div class="flex flex-col md:flex-row gap-8">
+                                    <div class="min-w-[150px] border-r border-surface-container-highest pr-8">
+                                        <p class="font-stats-lg text-primary text-2xl">{e.date}</p>
+                                        <p class="font-label-caps text-sm text-on-surface-variant uppercase">{e.time}</p>
+                                        <span class="mt-2 inline-block bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold">{e.status}</span>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-4">
+                                            <h3 class="font-headline-md text-2xl uppercase">{e.title}</h3>
+                                            <span class="font-stats-lg text-primary text-xl">£{e.price}</span>
+                                        </div>
+                                        <p class="text-on-surface-variant mb-6">{e.desc}</p>
+                                        <div class="flex gap-4">
+                                            <button class="bg-primary text-background font-label-caps px-6 py-2 font-bold uppercase text-xs">Enlist Now</button>
+                                            <button class="border border-outline px-6 py-2 font-label-caps uppercase text-xs">Briefing</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            </div>
+        );
+
+        const SafetyPage = () => (
+            <div class="animate-fadeIn min-h-screen">
+                <section class="px-margin-desktop py-20 max-w-container-max mx-auto">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-secondary-container/10 border border-secondary-container mb-6">
+                        <span class="material-symbols-outlined text-secondary-container text-sm">warning</span>
+                        <span class="font-label-caps text-label-caps text-secondary-container">MANDATORY PROTOCOL</span>
+                    </div>
+                    <h1 class="font-headline-lg text-headline-lg mb-6 uppercase">Safety is our absolute priority.</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mt-12">
+                        {[
+                            { title: 'Eye Protection', desc: 'Ballistic-rated eye protection is mandatory at all times.', icon: 'visibility' },
+                            { title: 'Muzzle Awareness', desc: 'Firearms must be pointed downrange at all times.', icon: 'gps_fixed' },
+                            { title: 'Hearing Defence', desc: 'Electronic ear defenders are required for all visitors.', icon: 'hearing' }
+                        ].map((p, i) => (
+                            <div key={i} class="bg-surface-container p-8 tactile-border hover:border-primary transition-all">
+                                <span class="material-symbols-outlined text-primary text-4xl mb-6">{p.icon}</span>
+                                <h3 class="font-headline-md text-2xl mb-4">{p.title}</h3>
+                                <p class="text-on-surface-variant">{p.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                    <div class="mt-20 bg-error-container/20 border-2 border-error p-10 clip-corner">
+                        <h2 class="font-display-lg text-stats-lg text-on-surface mb-4">"CEASE FIRE"</h2>
+                        <p class="font-body-lg text-on-surface-variant">Stop shooting immediately. Remove your finger from the trigger. Place the firearm on the bench with the action open. Wait for further instructions.</p>
+                    </div>
+                </section>
+            </div>
+        );
+
+        const AboutPage = () => (
+            <div class="animate-fadeIn min-h-screen">
+                <header class="relative h-[614px] flex items-center justify-center overflow-hidden">
+                    <div class="absolute inset-0 bg-cover bg-center" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuChAA5WXeg21Rt63g3mkNNwjzvTCj9bSZert3_Er4tS5GCr6HvlPERxWId5wQWu8g0hN7DgxrqKUHd9pjUYkUaxMm8SlKUy9Cr77_4Jy9UZyA867PW3TxwSicFsKcYWmPOO-XtfGpBdhUL_0DivoeNdEliDiC_d93JtH5n4sF8Oi-6ksPkiigXwcGEYkI9IK91a7UVyxVlE1FsirnNIjd_qD3MKuSWMc4T-y4cLx8wIrImlUwclCKzsuDCy_iJ25EXEx9C2ORzrShmR')"}}>
+                        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+                    </div>
+                    <h1 class="relative z-10 font-display-lg text-display-lg md:text-[84px] text-on-surface leading-tight text-center uppercase">Beyond the <span class="text-primary-container">Target.</span></h1>
+                </header>
+                <section class="max-w-container-max mx-auto px-margin-desktop py-20">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center">
+                        <div>
+                            <p class="font-label-caps text-label-caps text-primary mb-2">OUR PHILOSOPHY</p>
+                            <h2 class="font-headline-lg text-headline-lg mb-8 uppercase">Precision in every fibre</h2>
+                            <p class="text-on-surface-variant text-lg mb-6">Shootopia was founded on the principle that marksmanship is more than just a hobby—it's a disciplined art form that demands peak focus and absolute safety.</p>
+                            <div class="flex gap-12 mt-10">
+                                <div><p class="text-primary text-4xl font-bold">12+</p><p class="text-xs uppercase font-label-caps">Years Active</p></div>
+                                <div><p class="text-primary text-4xl font-bold">50k</p><p class="text-xs uppercase font-label-caps">Targets Hit</p></div>
+                                <div><p class="text-primary text-4xl font-bold">100%</p><p class="text-xs uppercase font-label-caps">Safety Record</p></div>
+                            </div>
+                        </div>
+                        <div class="corner-bracket">
+                            <img class="grayscale hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0yxxINHhv8iQ7ztVptCyoh7Hrfx28yR3fnC3apZGAj8BaWyET4gkSVC08jlQHsa9n8lYsx9Xo8VXJ9g0hiPjL7ITlvq3wQV6RXkmtlXsxIU4p3-DevPNWkXzz0VZ1imQONPIhv1wX9XOKUVWkA1WH8Cn9HqztNhvYovsqFsJe_4MABUtn1c6hVTL3l5VTp9rHFU3KnJEpvahBh4ADS6ITsrmFCMGbIypPj73Edja2o9xCWR7_GGIkOyVBzLYC1Xkxksd337f3P6uG" />
+                        </div>
+                    </div>
+                </section>
+            </div>
+        );
+
+        // --- App Component ---
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <div class="flex flex-col min-h-screen">
+                        <TopNavBar />
+                        <main class="flex-grow">
+                            <Routes>
+                                <Route path="/" element={<HomePage />} />
+                                <Route path="/disciplines" element={<DisciplinesPage />} />
+                                <Route path="/memberships" element={<MembershipsPage />} />
+                                <Route path="/casual-pricing" element={<CasualPricingPage />} />
+                                <Route path="/kids-parties" element={<KidsPartiesPage />} />
+                                <Route path="/events" element={<EventsPage />} />
+                                <Route path="/safety" element={<SafetyPage />} />
+                                <Route path="/about" element={<AboutPage />} />
+                            </Routes>
+                        </main>
+                        <Footer />
+                    </div>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
